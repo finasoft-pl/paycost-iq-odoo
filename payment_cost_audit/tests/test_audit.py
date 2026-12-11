@@ -24,6 +24,10 @@ class TestPaymentCostAudit(PaymentCommon):
         super().setUpClass()
         cls.env.company.country_id = cls.env.ref("base.nl")
         now = fields.Datetime.now()
+        # płatności już zapisane w bazie (np. dane demonstracyjne) przenosimy poza badany okres
+        cls.env["payment.transaction"].search([]).with_context(payment_safe_write=True).write(
+            {"last_state_change": fields.Datetime.subtract(now, days=800)}
+        )
         cls.txs = cls.env["payment.transaction"]
         for i, amount in enumerate((8.0, 30.0, 45.0, 120.0)):
             cls.txs |= cls._create_transaction(cls, "redirect", reference=f"PCA-{i}", amount=amount, state="done", last_state_change=now)
