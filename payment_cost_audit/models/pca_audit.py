@@ -1,4 +1,3 @@
-import base64
 import json
 from collections import Counter, defaultdict
 from datetime import timedelta
@@ -322,7 +321,10 @@ class PcaAudit(models.Model):
             raise UserError(_("At most %s files at once.", MAX_FILES))
         payload = []
         for att in files:
-            content = base64.b64decode(att.sudo().datas or b"")
+            content = att.sudo().raw or b""
+            content = getattr(content, "content", content)  # Odoo 20 can return a binary wrapper
+            if isinstance(content, str):
+                content = content.encode()
             if len(content) > MAX_BYTES:
                 raise UserError(_("%s is larger than 25 MB.", att.name))
             payload.append((att.name, content))

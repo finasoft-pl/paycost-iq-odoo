@@ -1,4 +1,3 @@
-import base64
 import json
 from unittest.mock import MagicMock, patch
 
@@ -48,14 +47,14 @@ class TestPaymentCostAudit(PaymentCommon):
         self.assertIn("What the full audit adds", html)
 
     def test_overview_empty_period(self):
-        self.txs.write({"last_state_change": fields.Datetime.subtract(fields.Datetime.now(), days=400)})
+        self.txs.with_context(payment_safe_write=True).write({"last_state_change": fields.Datetime.subtract(fields.Datetime.now(), days=400)})
         audit = self._audit(period_days="30")
         self.assertEqual(audit.tx_count, 0)
         self.assertIn("No confirmed online payments", str(audit.overview_html))
 
     def _attach(self, audit):
         att = self.env["ir.attachment"].create(
-            {"name": "stripe.csv", "datas": base64.b64encode(b"balance_transaction_id,created_utc,currency,gross,fee\n"), "res_model": "pca.audit"}
+            {"name": "stripe.csv", "raw": b"balance_transaction_id,created_utc,currency,gross,fee\n", "mimetype": "text/csv", "res_model": "pca.audit"}
         )
         audit.file_ids = [(6, 0, att.ids)]
         return att
