@@ -244,7 +244,10 @@ class PcaAudit(models.Model):
         currency = self.env["res.currency"].search([("name", "=", d["currency"])], limit=1)
 
         def money(v):
-            return formatLang(self.env, v, currency_obj=currency, digits=0) if currency else f"{v:,.0f}"
+            amount = formatLang(self.env, round(v), digits=0)
+            if not currency:
+                return f"{amount} {d['currency']}"
+            return f"{amount}\N{NO-BREAK SPACE}{currency.symbol}" if currency.position == "after" else f"{currency.symbol}{amount}"
 
         def share(v):
             return f"{100 * v / d['volume']:.0f}%" if d["volume"] else "–"
