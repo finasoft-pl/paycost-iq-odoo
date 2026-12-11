@@ -1,4 +1,4 @@
-"""Client of the Payment Cost Audit service. Used only when an administrator uploads a provider report and
+"""Client of the PayCost IQ service. Used only when an administrator uploads a provider report and
 orders the audit. What is sent: the report files the administrator chose, the company's country, the report
 language, the optional contract rate and e-mail. The free overview never leaves Odoo."""
 
@@ -11,15 +11,15 @@ from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
-DEFAULT_URL = "https://audit.finasoft.pl"
-URL_PARAM = "payment_cost_audit.service_url"
+DEFAULT_URL = "https://paycostiq.finasoft.pl"
+URL_PARAM = "paycost_iq.service_url"
 TIMEOUT = 60
-USER_AGENT = "payment-cost-audit-odoo/1.0"
+USER_AGENT = "paycost-iq-odoo/1.0"
 
 
 class PcaService(models.AbstractModel):
     _name = "pca.service"
-    _description = "Payment Cost Audit service client"
+    _description = "PayCost IQ service client"
 
     @api.model
     def _base_url(self):
@@ -40,17 +40,17 @@ class PcaService(models.AbstractModel):
                 timeout=TIMEOUT,
             )
         except requests.RequestException as err:
-            raise UserError(self.env._("The Payment Cost Audit service cannot be reached right now. Please try again later.")) from err
+            raise UserError(self.env._("The PayCost IQ service cannot be reached right now. Please try again later.")) from err
         try:
             body = res.json()
         except ValueError:
             body = {}
         if res.status_code >= 400:
             message = body.get("error") if isinstance(body, dict) else None
-            _logger.warning("Payment Cost Audit %s %s -> %s %s", method, path, res.status_code, message)
+            _logger.warning("PayCost IQ %s %s -> %s %s", method, path, res.status_code, message)
             if res.status_code == 404 and message == "not_found":
                 raise UserError(self.env._("The service does not know this audit any more. Reports are deleted after the retention period."))
-            raise UserError(message or self.env._("The Payment Cost Audit service returned an error (%s).", res.status_code))
+            raise UserError(message or self.env._("The PayCost IQ service returned an error (%s).", res.status_code))
         return body
 
     @api.model
