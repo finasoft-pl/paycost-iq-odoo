@@ -7,7 +7,7 @@ from odoo.tests import tagged
 
 from odoo.addons.payment.tests.common import PaymentCommon
 
-REQUEST = "odoo.addons.payment_cost_audit.models.service.requests.request"
+REQUEST = "odoo.addons.paycost_iq.models.service.requests.request"
 
 
 def response(status, body):

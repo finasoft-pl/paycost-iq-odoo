@@ -34,8 +34,8 @@ BASKET_STEPS = {
 DEFAULT_STEPS = (10, 25, 50, 100)
 MAX_FILES = 5
 MAX_BYTES = 25 * 1024 * 1024
-TERMS_URL = "https://audit.finasoft.pl/en/terms/"
-PRIVACY_URL = "https://audit.finasoft.pl/en/privacy/"
+TERMS_URL = "https://paycostiq.finasoft.pl/en/terms/"
+PRIVACY_URL = "https://paycostiq.finasoft.pl/en/privacy/"
 
 
 class PcaAudit(models.Model):
@@ -76,7 +76,7 @@ class PcaAudit(models.Model):
     contract_fixed = fields.Float("Contract fixed fee", digits=(8, 2), help="Optional. Fixed fee per transaction from your contract, e.g. 0.25.")
     email = fields.Char("E-mail for the invoice", default=lambda self: self.env.user.email or self.env.company.email)
     report_lang = fields.Selection([("en", "English"), ("pl", "Polski")], "Report language", default=lambda self: self._default_lang(), required=True)
-    consent = fields.Boolean("I accept the terms and the privacy policy of the Payment Cost Audit service")
+    consent = fields.Boolean("I accept the terms and the privacy policy of the PayCost IQ service")
     terms_url = fields.Char(default=TERMS_URL, readonly=True)
     privacy_url = fields.Char(default=PRIVACY_URL, readonly=True)
     price_hint = fields.Char("Price", compute="_compute_price_hint")
@@ -336,7 +336,7 @@ class PcaAudit(models.Model):
         if self.state != "draft":
             raise UserError(_("These files were already sent. Create a new audit to send other files."))
         if not self.consent:
-            raise UserError(_("Please accept the terms and the privacy policy of the Payment Cost Audit service."))
+            raise UserError(_("Please accept the terms and the privacy policy of the PayCost IQ service."))
         files = self.file_ids
         if not files:
             raise UserError(_("Add your payment provider's fee report (CSV)."))
