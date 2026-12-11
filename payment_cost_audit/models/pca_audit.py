@@ -134,7 +134,6 @@ class PcaAudit(models.Model):
         return True
 
     def _transactions(self):
-        self.ensure_one()
         since = fields.Datetime.now() - timedelta(days=int(self.period_days))
         return (
             self.env["payment.transaction"]
@@ -149,12 +148,36 @@ class PcaAudit(models.Model):
             )
         )
 
+    def write(self, vals):
+        res = super().write(vals)
+        if "period_days" in vals or "company_id" in vals:
+            for audit in self.filtered(lambda a: a.state == "draft" and not a.recheck_of_id):
+                audit._calculate_overview()
+        return res
+
+    @api.onchange("period_days", "company_id")
+    def _onchange_period(self):
+        # pokaż zestawienie dla nowego okresu od razu (liczone na żywo, zapisywane przy zapisie)
+        self.overview_json = False
+
     def _calculate_overview(self):
         self.ensure_one()
+        data = self._overview_data()
+        currency = self.env["res.currency"].search([("name", "=", data.get("currency"))], limit=1) if data.get("currency") else False
+        self.write(
+            {
+                "overview_json": json.dumps(data),
+                "overview_at": fields.Datetime.now(),
+                "tx_count": data.get("count", 0),
+                "currency_id": currency.id if currency else False,
+                "volume": data.get("volume", 0),
+            }
+        )
+
+    def _overview_data(self):
         txs = self._transactions()
         if not txs:
-            self.write({"overview_json": json.dumps({"empty": True}), "overview_at": fields.Datetime.now(), "tx_count": 0, "volume": 0})
-            return
+            return {"empty": True}
         # analiza w walucie z największą liczbą płatności (jak w usłudze)
         by_currency = Counter(txs.mapped("currency_id"))
         currency = by_currency.most_common(1)[0][0]
@@ -182,7 +205,7 @@ class PcaAudit(models.Model):
         volume = sum(main.mapped("amount"))
         dates = main.mapped("last_state_change")
         days = max(1, (max(dates) - min(dates)).days + 1)
-        data = {
+        return {
             "currency": currency.name,
             "count": len(main),
             "volume": volume,
@@ -197,20 +220,17 @@ class PcaAudit(models.Model):
             "steps": list(steps),
             "months": sorted([k, *v] for k, v in months.items()),
         }
-        self.write(
-            {
-                "overview_json": json.dumps(data),
-                "overview_at": fields.Datetime.now(),
-                "tx_count": len(main),
-                "currency_id": currency.id,
-                "volume": volume,
-            }
-        )
 
-    @api.depends("overview_json")
+    @api.depends("overview_json", "period_days", "company_id", "recheck_of_id")
     def _compute_overview_html(self):
         for audit in self:
-            audit.overview_html = audit._overview_markup(json.loads(audit.overview_json or "{}"))
+            if audit.overview_json:
+                data = json.loads(audit.overview_json)
+            elif audit.recheck_of_id or not audit.company_id:
+                data = {}
+            else:
+                data = audit._overview_data()
+            audit.overview_html = audit._overview_markup(data)
 
     def _overview_markup(self, d):
         _ = self.env._
