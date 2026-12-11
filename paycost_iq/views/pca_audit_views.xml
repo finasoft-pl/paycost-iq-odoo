@@ -61,6 +61,10 @@
                                         <li><b>PayPal</b>: Activity, Reports, Activity download, “All transactions”, CSV.</li>
                                         <li><b>Mollie</b>: Administration, Settlements, settlement report as CSV.</li>
                                         <li><b>Adyen</b>: Customer Area, Reports, “Settlement details report” (up to 5 files).</li>
+                                        <li><b>Mercado Pago</b>: Reports, “Released money” (Liberações / Dinero liberado), CSV or XLSX.</li>
+                                        <li><b>Razorpay</b>: Reports, “Settlement Recon” or “Payments” with Fee and Tax, CSV or XLSX.</li>
+                                        <li><b>Xendit</b>: Transactions, Export, Transactions report with the default columns, CSV.</li>
+                                        <li><b>iyzico</b>: daily transaction files from iyzico SFTP (folder /transaction), CSV.</li>
                                         <li><b>Przelewy24, PayU, Tpay</b>: transaction report with the fee column, CSV.</li>
                                     </ul>
                                     <p>The service reads only dates, amounts, fees, methods and card countries. Buyer names, e-mails and addresses are skipped

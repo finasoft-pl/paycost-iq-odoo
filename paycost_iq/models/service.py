@@ -4,6 +4,8 @@ language, the optional contract rate and e-mail. The free overview never leaves 
 
 import logging
 
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
 import requests
 
 from odoo import api, models
@@ -56,7 +58,9 @@ class PcaService(models.AbstractModel):
     @api.model
     def upload(self, files, fields):
         """files: list of (filename, bytes). fields: form fields. Returns the order summary (no audit results)."""
-        multipart = [("files", (name, content, "text/csv")) for name, content in files]
+        multipart = [
+            ("files", (name, content, XLSX_MIME if name.lower().endswith(".xlsx") else "text/csv")) for name, content in files
+        ]
         return self._call("POST", "/api/upload", data=fields, files=multipart)
 
     @api.model
