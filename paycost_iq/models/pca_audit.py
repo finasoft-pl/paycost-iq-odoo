@@ -17,6 +17,10 @@ OPERATORS = [
     ("paypal", "PayPal"),
     ("mollie", "Mollie"),
     ("adyen", "Adyen"),
+    ("mercadopago", "Mercado Pago"),
+    ("razorpay", "Razorpay"),
+    ("xendit", "Xendit"),
+    ("iyzico", "iyzico"),
     ("p24", "Przelewy24"),
     ("payu", "PayU"),
     ("tpay", "Tpay"),
@@ -30,6 +34,19 @@ BASKET_STEPS = {
     "SEK": (100, 250, 500, 1000),
     "NOK": (100, 250, 500, 1000),
     "DKK": (75, 200, 400, 750),
+    "BRL": (50, 100, 250, 500),
+    "MXN": (200, 500, 1000, 2500),
+    "ARS": (10000, 25000, 50000, 100000),
+    "CLP": (10000, 25000, 50000, 100000),
+    "COP": (40000, 100000, 200000, 400000),
+    "PEN": (40, 100, 200, 400),
+    "INR": (500, 1000, 2500, 5000),
+    "IDR": (100000, 250000, 500000, 1000000),
+    "TRY": (500, 1000, 2000, 5000),
+    "PHP": (500, 1000, 2500, 5000),
+    "MYR": (50, 100, 250, 500),
+    "THB": (300, 750, 1500, 3000),
+    "VND": (200000, 500000, 1000000, 2500000),
 }
 DEFAULT_STEPS = (10, 25, 50, 100)
 MAX_FILES = 5
@@ -326,7 +343,7 @@ class PcaAudit(models.Model):
 
     def _market_fields(self):
         code = self._country_code()
-        if code in ("PL", "GB", "US") or code in EEA_EURO:
+        if code in ("PL", "GB", "US", "BR", "MX", "IN", "ID", "TR") or code in EEA_EURO:
             return {"country": code}
         return {}
 

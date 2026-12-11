@@ -7,8 +7,8 @@
 See how your shop gets paid: payment methods, providers, basket sizes and monthly volume, calculated inside
 Odoo from your confirmed payment transactions. Nothing is sent anywhere for this overview.
 
-Optionally, upload the fee report from your payment provider (Stripe, PayPal, Mollie, Adyen, Przelewy24, PayU,
-Tpay) and order the full audit from the PayCost IQ service: your real rate by method and basket, the
+Optionally, upload the fee report from your payment provider (Stripe, PayPal, Mollie, Adyen, Mercado Pago,
+Razorpay, Xendit, iyzico, Przelewy24, PayU, Tpay) and order the full audit from the PayCost IQ service: your real rate by method and basket, the
 same payments repriced at other providers' public price lists, the rate that is realistic at your volume, two
 ready-made negotiation messages, and a free re-check after you negotiate. One-time payment, no subscription.
 """,
