@@ -20,7 +20,7 @@ ready-made negotiation messages, and a free re-check after you negotiate. One-ti
     "depends": ["payment"],
     "external_dependencies": {"python": ["requests"]},
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/pca_audit_views.xml",
         "views/menus.xml",
     ],
