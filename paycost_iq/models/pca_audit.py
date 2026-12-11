@@ -10,7 +10,10 @@ from odoo.tools.misc import formatLang
 
 ONLINE_OPERATIONS = ("online_redirect", "online_direct", "online_token", "offline")
 EEA_EURO = {"AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK"}
-SERVICE_PRICES = {"PLN": "299 zł", "EUR": "€69", "GBP": "£59", "USD": "$69"}
+SERVICE_PRICES = {
+    "PLN": "299 zł", "EUR": "€69", "GBP": "£59", "USD": "$69",
+    "BRL": "R$429", "MXN": "MX$1,490", "INR": "₹6,999", "IDR": "Rp 1,399,000",
+}
 OPERATORS = [
     ("auto", "Detect automatically"),
     ("stripe", "Stripe"),
