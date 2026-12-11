@@ -1,6 +1,6 @@
 {
     "name": "Payment Cost Audit",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Free overview of your online payments by method, provider, basket size and month. "
     "Optional one-time paid audit of your payment provider fees with ready-made negotiation messages.",
     "description": """
