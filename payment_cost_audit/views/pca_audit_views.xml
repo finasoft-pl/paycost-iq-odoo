@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pca_audit_form" model="ir.ui.view">
+        <field name="name">pca.audit.form</field>
+        <field name="model">pca.audit</field>
+        <field name="arch" type="xml">
+            <form string="Payment cost audit">
+                <header>
+                    <button name="action_refresh_overview" type="object" string="Recalculate overview" invisible="state != 'draft' or recheck_of_id"/>
+                    <button name="action_send_files" type="object" string="Check the files" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Pay and get the report" class="btn-primary" invisible="state != 'ordered'"/>
+                    <button name="action_check_status" type="object" string="Check payment" invisible="state != 'ordered'"/>
+                    <button name="action_open_report" type="object" string="Open the report" class="btn-primary" invisible="state != 'paid'"/>
+                    <button name="action_recheck" type="object" string="Free re-check after negotiation" invisible="state != 'paid' or recheck_of_id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group invisible="recheck_of_id">
+                        <group>
+                            <field name="period_days" readonly="state != 'draft'"/>
+                            <field name="overview_at"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="recheck_of_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Overview (free)" name="overview" invisible="recheck_of_id">
+                            <p class="text-muted">Calculated in this database from your confirmed online payment transactions. Nothing is sent anywhere.</p>
+                            <field name="overview_html" nolabel="1"/>
+                        </page>
+                        <page string="Full audit" name="audit">
+                            <div invisible="state != 'draft'">
+                                <p invisible="recheck_of_id">Upload the fee report from your payment provider's dashboard as CSV, ideally for the last 3 full months.
+                                    The service checks the files and shows which period they cover. The audit results open after payment.</p>
+                                <p invisible="not recheck_of_id">Upload a fee report from the months after your new rate started. The re-check is free.</p>
+                                <group>
+                                    <group string="Files">
+                                        <field name="operator"/>
+                                        <field name="file_ids" widget="many2many_binary" string="Provider reports (CSV)"/>
+                                        <field name="contract_pct"/>
+                                        <field name="contract_fixed"/>
+                                    </group>
+                                    <group string="Order">
+                                        <field name="report_lang"/>
+                                        <field name="email"/>
+                                        <field name="price_hint"/>
+                                        <field name="consent"/>
+                                        <field name="terms_url" widget="url" string="Terms"/>
+                                        <field name="privacy_url" widget="url" string="Privacy policy"/>
+                                    </group>
+                                </group>
+                                <details class="text-muted">
+                                    <summary>Where to download the report</summary>
+                                    <ul>
+                                        <li><b>Stripe</b>: Reports, Balance, “Itemized balance change from activity”, all columns.</li>
+                                        <li><b>PayPal</b>: Activity, Reports, Activity download, “All transactions”, CSV.</li>
+                                        <li><b>Mollie</b>: Administration, Settlements, settlement report as CSV.</li>
+                                        <li><b>Adyen</b>: Customer Area, Reports, “Settlement details report” (up to 5 files).</li>
+                                        <li><b>Przelewy24, PayU, Tpay</b>: transaction report with the fee column, CSV.</li>
+                                    </ul>
+                                    <p>The service reads only dates, amounts, fees, methods and card countries. Buyer names, e-mails and addresses are skipped
+                                        and the files are not stored. The uploaded files are removed from Odoo after sending.</p>
+                                </details>
+                            </div>
+                            <group invisible="state == 'draft'">
+                                <group string="Order">
+                                    <field name="remote_ref"/>
+                                    <field name="remote_operators"/>
+                                    <field name="remote_period"/>
+                                    <field name="remote_payments"/>
+                                    <field name="remote_price"/>
+                                </group>
+                                <group string="Report">
+                                    <field name="report_lang" readonly="1"/>
+                                    <field name="recheck_from" invisible="not recheck_from or recheck_of_id"/>
+                                    <field name="recheck_until" invisible="not recheck_until or recheck_of_id"/>
+                                </group>
+                            </group>
+                            <field name="remote_warnings" invisible="not remote_warnings" nolabel="1" class="text-muted"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pca_audit_list" model="ir.ui.view">
+        <field name="name">pca.audit.list</field>
+        <field name="model">pca.audit</field>
+        <field name="arch" type="xml">
+            <list string="Payment cost audits">
+                <field name="name"/>
+                <field name="tx_count"/>
+                <field name="volume"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="remote_operators" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-warning="state == 'ordered'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pca_audit" model="ir.actions.act_window">
+        <field name="name">Payment cost audits</field>
+        <field name="res_model">pca.audit</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">See how your shop gets paid</p>
+            <p>Create an overview of your online payments by method, provider, basket size and month. It is free and calculated inside Odoo.
+                Then, optionally, order the full audit of your provider's fees.</p>
+        </field>
+    </record>
+</odoo>

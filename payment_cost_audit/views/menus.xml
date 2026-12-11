@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pca_root" name="Payment Costs" sequence="95" groups="base.group_system"
+              web_icon="payment_cost_audit,static/description/icon.png"/>
+    <menuitem id="menu_pca_audits" name="Audits" parent="menu_pca_root" action="action_pca_audit" sequence="10"/>
+</odoo>
