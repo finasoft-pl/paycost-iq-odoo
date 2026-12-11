@@ -21,7 +21,7 @@
                     <group invisible="recheck_of_id">
                         <group>
                             <field name="period_days" readonly="state != 'draft'"/>
-                            <field name="overview_at"/>
+                            <field name="overview_at" invisible="not overview_at"/>
                         </group>
                         <group>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
